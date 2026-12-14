@@ -17,17 +17,13 @@
 package org.ylzl.eden.demo.infrastructure.role.database.convertor;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.NullValueCheckStrategy;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.ylzl.eden.demo.domain.role.entity.Role;
-import org.ylzl.eden.demo.domain.role.entity.RoleStatus;
-import org.ylzl.eden.demo.domain.role.valueobject.RoleCode;
-import org.ylzl.eden.demo.domain.role.valueobject.RoleName;
 import org.ylzl.eden.demo.infrastructure.role.database.dataobject.RoleDO;
 
 /**
- * 角色领域实体转换器
+ * 角色领域实体转换器（E1 实战挖空骨架：仅保留 UserGatewayImpl 编译依赖的 toEntity 签名）
  *
  * @author <a href="mailto:shiyindaxiaojie@gmail.com">gyl</a>
  * @since 2.4.x
@@ -38,35 +34,12 @@ import org.ylzl.eden.demo.infrastructure.role.database.dataobject.RoleDO;
 public interface RoleConvertor {
 
 	/**
-	 * 领域实体转数据对象
-	 *
-	 * @param role 角色实体
-	 * @return 角色数据对象
-	 */
-	@Mapping(target = "code", expression = "java(role.getCode() != null ? role.getCode().getValue() : null)")
-	@Mapping(target = "name", expression = "java(role.getName() != null ? role.getName().getValue() : null)")
-	@Mapping(target = "status", expression = "java(role.getStatus() != null ? role.getStatus().getCode() : null)")
-	RoleDO toDataObject(Role role);
-
-	/**
-	 * 数据对象转领域实体
+	 * 数据对象转领域实体（跨聚合 UserGatewayImpl 依赖签名）
 	 *
 	 * @param roleDO 角色数据对象
 	 * @return 角色实体
 	 */
 	default Role toEntity(RoleDO roleDO) {
-		if (roleDO == null) {
-			return null;
-		}
-		return Role.reconstitute(
-			roleDO.getId(),
-			RoleCode.of(roleDO.getCode()),
-			RoleName.of(roleDO.getName()),
-			roleDO.getDescription(),
-			RoleStatus.of(roleDO.getStatus()),
-			roleDO.getSort(),
-			roleDO.getCreatedAt(),
-			roleDO.getUpdatedAt()
-		);
+		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleDO <-> Role 双向转换");
 	}
 }

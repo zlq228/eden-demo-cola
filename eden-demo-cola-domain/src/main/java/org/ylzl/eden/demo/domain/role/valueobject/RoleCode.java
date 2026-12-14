@@ -18,12 +18,9 @@ package org.ylzl.eden.demo.domain.role.valueobject;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.ylzl.eden.spring.framework.error.ClientAssert;
-
-import java.util.regex.Pattern;
 
 /**
- * 角色编码值对象
+ * 角色编码值对象（E1 实战挖空骨架）
  *
  * @author <a href="mailto:shiyindaxiaojie@gmail.com">gyl</a>
  * @since 2.4.x
@@ -31,8 +28,6 @@ import java.util.regex.Pattern;
 @Getter
 @EqualsAndHashCode
 public class RoleCode {
-
-	private static final Pattern CODE_PATTERN = Pattern.compile("^[A-Z][A-Z0-9_]{1,29}$");
 
 	/**
 	 * 角色编码
@@ -44,17 +39,13 @@ public class RoleCode {
 	}
 
 	/**
-	 * 创建角色编码值对象
+	 * 创建角色编码值对象（跨聚合单测依赖签名）
 	 *
 	 * @param value 角色编码
 	 * @return 角色编码值对象
 	 */
 	public static RoleCode of(String value) {
-		ClientAssert.hasText(value, "ROLE-001", "角色编码不能为空");
-		String upperValue = value.toUpperCase().trim();
-		ClientAssert.isTrue(CODE_PATTERN.matcher(upperValue).matches(),
-			"ROLE-002", "角色编码格式不正确，只能包含大写字母和下划线，长度2-30位");
-		return new RoleCode(upperValue);
+		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleCode 校验、标准化与保留前缀判定");
 	}
 
 	@Override

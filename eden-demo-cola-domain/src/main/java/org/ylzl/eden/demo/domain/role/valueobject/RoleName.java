@@ -18,10 +18,9 @@ package org.ylzl.eden.demo.domain.role.valueobject;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.ylzl.eden.spring.framework.error.ClientAssert;
 
 /**
- * 角色名称值对象
+ * 角色名称值对象（E1 实战挖空骨架）
  *
  * @author <a href="mailto:shiyindaxiaojie@gmail.com">gyl</a>
  * @since 2.4.x
@@ -29,9 +28,6 @@ import org.ylzl.eden.spring.framework.error.ClientAssert;
 @Getter
 @EqualsAndHashCode
 public class RoleName {
-
-	private static final int MIN_LENGTH = 2;
-	private static final int MAX_LENGTH = 50;
 
 	/**
 	 * 角色名称
@@ -43,17 +39,13 @@ public class RoleName {
 	}
 
 	/**
-	 * 创建角色名称值对象
+	 * 创建角色名称值对象（跨聚合单测依赖签名）
 	 *
 	 * @param value 角色名称
 	 * @return 角色名称值对象
 	 */
 	public static RoleName of(String value) {
-		ClientAssert.hasText(value, "ROLE-003", "角色名称不能为空");
-		String trimmedValue = value.trim();
-		ClientAssert.isTrue(trimmedValue.length() >= MIN_LENGTH && trimmedValue.length() <= MAX_LENGTH,
-			"ROLE-004", "角色名称长度必须在" + MIN_LENGTH + "-" + MAX_LENGTH + "个字符之间");
-		return new RoleName(trimmedValue);
+		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleName 不可变自校验");
 	}
 
 	@Override

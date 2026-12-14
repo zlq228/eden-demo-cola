@@ -17,13 +17,11 @@
 package org.ylzl.eden.demo.domain.role.gateway;
 
 import org.ylzl.eden.demo.domain.role.entity.Role;
-import org.ylzl.eden.demo.domain.role.valueobject.RoleCode;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
- * 角色领域防腐层
+ * 角色领域防腐层（E1 实战挖空骨架：仅保留跨聚合 RbacDomainService 依赖的 4 个方法签名）
  *
  * @author <a href="mailto:shiyindaxiaojie@gmail.com">gyl</a>
  * @since 2.4.x
@@ -31,45 +29,7 @@ import java.util.Optional;
 public interface RoleGateway {
 
 	/**
-	 * 保存角色
-	 *
-	 * @param role 角色实体
-	 */
-	void save(Role role);
-
-	/**
-	 * 根据ID查询角色
-	 *
-	 * @param id 角色ID
-	 * @return 角色实体
-	 */
-	Optional<Role> findById(Long id);
-
-	/**
-	 * 根据编码查询角色
-	 *
-	 * @param code 角色编码
-	 * @return 角色实体
-	 */
-	Role findByCode(RoleCode code);
-
-	/**
-	 * 检查编码是否存在
-	 *
-	 * @param code 角色编码
-	 * @return 是否存在
-	 */
-	boolean existsByCode(RoleCode code);
-
-	/**
-	 * 删除角色
-	 *
-	 * @param id 角色ID
-	 */
-	void deleteById(Long id);
-
-	/**
-	 * 根据ID列表查询角色
+	 * 根据ID列表查询角色（跨聚合 RbacDomainService 依赖）
 	 *
 	 * @param ids 角色ID列表
 	 * @return 角色列表
@@ -77,14 +37,7 @@ public interface RoleGateway {
 	List<Role> findByIds(List<Long> ids);
 
 	/**
-	 * 查询所有启用的角色
-	 *
-	 * @return 角色列表
-	 */
-	List<Role> findAllEnabled();
-
-	/**
-	 * 检查角色是否被用户使用
+	 * 检查角色是否被用户使用（跨聚合 RbacDomainService 依赖）
 	 *
 	 * @param roleId 角色ID
 	 * @return 是否被使用
@@ -92,23 +45,7 @@ public interface RoleGateway {
 	boolean isUsedByUser(Long roleId);
 
 	/**
-	 * 保存角色权限关联
-	 *
-	 * @param roleId        角色ID
-	 * @param permissionIds 权限ID列表
-	 */
-	void saveRolePermissions(Long roleId, List<Long> permissionIds);
-
-	/**
-	 * 保存角色菜单关联
-	 *
-	 * @param roleId  角色ID
-	 * @param menuIds 菜单ID列表
-	 */
-	void saveRoleMenus(Long roleId, List<Long> menuIds);
-
-	/**
-	 * 查询角色的权限ID列表
+	 * 查询角色的权限ID列表（跨聚合 RbacDomainService 依赖）
 	 *
 	 * @param roleId 角色ID
 	 * @return 权限ID列表
@@ -116,24 +53,12 @@ public interface RoleGateway {
 	List<Long> findPermissionIdsByRoleId(Long roleId);
 
 	/**
-	 * 查询角色的菜单ID列表
+	 * 查询角色的菜单ID列表（跨聚合 RbacDomainService 依赖）
 	 *
 	 * @param roleId 角色ID
 	 * @return 菜单ID列表
 	 */
 	List<Long> findMenuIdsByRoleId(Long roleId);
 
-	/**
-	 * 删除角色的所有权限关联
-	 *
-	 * @param roleId 角色ID
-	 */
-	void deleteRolePermissions(Long roleId);
-
-	/**
-	 * 删除角色的所有菜单关联
-	 *
-	 * @param roleId 角色ID
-	 */
-	void deleteRoleMenus(Long roleId);
+	// TODO(E1): 请在 RFC 中自行抽象角色保存（注意新增回填ID/克隆需要）、单条查询、编码判重、删除及权限/菜单关联写入等仓储方法
 }

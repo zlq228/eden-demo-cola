@@ -2,7 +2,7 @@
 
 > **文档定位**：本文件是跨项目、跨阶段的总纲领与执行路线图，暂存于 `cola-samples/craftsman/docs/`，后续拉取新开源电商仓库时可直接迁移复用。每个具体需求的详细 PRD、个人技术方案（RFC）与 Code Review 复盘，将在开工时按需求编号单独建立子文档沉淀。
 >
-> **最后更新**：2026-12-13
+> **最后更新**：2026-12-13（已根据 `eden-demo-cola` 本地源码实读结论对齐阶段二真实业务域与 E1 挖空状态）
 
 ---
 
@@ -87,7 +87,7 @@ Step 5 git diff 严厉 CR & 复盘 ◀── Step 4 按“先内后外”古法�
 | 阶段 | 项目名称与来源 | 架构形态 | 核心定位与互补价值 | 需求模式 | 计划需求数 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **第一阶段（热身立规矩）** | **项目一：`cola-samples/craftsman`**<br/>（本地已有：`alibaba/COLA` 官方示例） | 标准 COLA 6 模块<br/>（`adapter / client / app / domain / infrastructure / start`） | **零搭建成本，立即可干**。模块级 `pom.xml` 物理防火墙最严格，适合第一次走通“新人顺存量链路 → 写 RFC → 5 层手写 → 单测”。 | 存量新增垂直切片 + 修补源码真 Bug | 2 个<br/>（`C1`, `C2`） |
-| **第二阶段（核心全包通关）** | **项目二（方案一）：`shiyindaxiaojie/eden-demo-cola`**<br/>（备选轻量纯订单：`heystarlink/ddd-cola-sample` 或 `charles0719/smile-cola`） | 纯正企业级 COLA 5 模块 + `start`<br/>（与理论指南 100% 同名同构） | 补齐 `craftsman` 缺失的**订单状态机、`Money` 值对象、叠加优惠规则链（`#10`）、多渠道入口（HTTP/RPC/MQ/Job）、`client` 独立纯净打包**。 | Git 双分支挖空补全 + 存量链路加新分支 | 3 个<br/>（`E1`, `E2`, `E3`） |
+| **第二阶段（核心全包通关）** | **项目二（方案一）：`shiyindaxiaojie/eden-demo-cola`**<br/>（实读确认：企业级 RBAC 权限系统，含 `user / role / permission / menu / rbac`） | 纯正企业级 COLA 5 模块 + `start`<br/>（与理论指南 100% 同名同构，6 模块离线单测 9.6s 全绿） | 补齐 `craftsman` 缺失的**多值对象建模、状态机不变量、可插拔规则链（`#10`）、多渠道入口（HTTP/Dubbo RPC/MQ/XXL-Job）、`client` 独立纯净打包、MapStruct 转换体系**。 | Git 双分支挖空补全 + 业务加固 + 存量链路加新分支 | 3 个<br/>（`E1`, `E2`, `E3`） |
 | **第三阶段（生产级高并发进阶）** | **项目三（方案三）：`nageoffer/congomall`（刚果商城）**<br/>聚焦核心微服务：`congomall-order` | 生产级 Spring Cloud Alibaba + DDD 4 模块<br/>（`interface / application / domain / infrastructure`） | 打破对单一 COLA 命名的死记硬背，学会把 COLA 分层思想**无缝迁移到非 COLA 命名的真实大厂高并发微服务**，实战 RocketMQ 延迟关单、分布式锁、并发状态机幂等、分库分表/下游预扣库存防腐。 | Git 双分支精准挖空核心高并发链路 | 2 个<br/>（`M1`, `M2`） |
 
 > **严谨说明**：项目一（`craftsman`）的源码细节已通过本地文件实读确认；项目二（`eden-demo-cola` / 备选仓库）和项目三（`congomall`）已通过公开资料核实架构与核心业务场景，**具体要挖空的精确类名、包路径与本地运行环境（如 H2 / Mock 适配方案），将在正式拉取各仓库并实测 `mvn test` 后写入各需求专属 PRD 文档**，绝不提前编造源码接口。
@@ -145,36 +145,35 @@ Step 5 git diff 严厉 CR & 复盘 ◀── Step 4 按“先内后外”古法�
 
 ---
 
-### 阶段二：项目二 `shiyindaxiaojie/eden-demo-cola`（纯正 COLA 5 模块电商 · 3 个需求）
+### 阶段二：项目二 `shiyindaxiaojie/eden-demo-cola`（纯正 COLA 5 模块 RBAC 权限系统 · 3 个需求）
 
-- **目标仓库**：`https://github.com/shiyindaxiaojie/eden-demo-cola`（若拉取实测发现业务过重或模块结构不适合局部挖空，自动降级至备选 `heystarlink/ddd-cola-sample` 或 `charles0719/smile-cola`）
-- **本地运行策略**：拉取后先核验 Maven 构建，优先在测试环境接入 H2 / Testcontainers 或轻量 Mock，确保本地无需手动装一堆中间件即可随时跑通单测与集成测试。
+- **目标仓库**：`https://github.com/shiyindaxiaojie/eden-demo-cola`（已拉取并实测验真：真实业务域为企业级 RBAC 权限系统，包含 `user / role / permission / menu / rbac`，自带 H2 + Spock 单测，全量 7 模块离线 `mvn test` 135/135 约 9.6 秒通过，无需换仓库）
+- **本地运行策略**：`origin-solution` 分支锁存原作者完整源码；`practice-lab` 分支用于挖空实战；原生 Spock + Mockito 离线单测可直接秒级跑通。
 
-#### 需求 `E1`（Git 双分支挖空补全）：复原“订单创建 / 取消订单”核心主链路
-- **需求模式**：**挖空补全**（保留商品/查询等周边完好链路，精准抠掉目标下单或取消订单跨 5 层核心代码）
+#### 需求 `E1`（Git 双分支挖空补全 + 生产级业务加固）：复原并加固 `Role`（角色聚合）跨 5 层主链路
+- **需求模式**：**精准挖空补全 + 真实业务加固**（保留 `user / menu / permission / rbac` 作为存量参照，精准删除 `role` 跨 5 层 30 个业务/测试文件并清空 6 个最小骨架实现）
 - **核心训练目标**：
-  - 模拟新人进入一个已有几十个类的企业级 COLA 5 模块电商工程，通过阅读周边代码摸清命名规范、转换器习惯、表结构与异常体系；
-  - 亲手还原充血聚合根 `Order`（含状态机流转校验 `domain/enums`）、不可变值对象 `Money`（`domain/valueobject`）、`OrderGateway` 与 `OrderGatewayImpl`、`OrderDO / Mapper / Convertor`、`CmdExe` 事务编排及配置类 `config/`；
-  - 完成后执行 `git diff practice-lab..origin-solution`，对比自己写的代码与原作者实现的每一处差异。
-- **重点体验分层与子包**：`domain/order(聚合根)`、`domain/valueobject(Money)`、`domain/enums(状态机)`、`domain/gateway`、`infrastructure/gatewayimpl/database`、`infrastructure/convertor`、`infrastructure/config`、`app/command`
+  - 模拟新人接手企业级 COLA 5 模块权限中台，通读周边 `user / menu / permission / rbac` 代码摸清工程规范、MapStruct 转换、MyBatis-Plus 分页与异常体系；
+  - 亲手还原并按大厂 IAM 生产标准加固 `Role` 聚合 12 个读写能力（增/改/启/禁/删/分配权限/分配菜单/**角色克隆 `cloneRole`** + 4 个读接口），落地双值对象（`RoleCode` / `RoleName`）、`RoleStatus` Fail-Fast 解析、系统内置保护角色不变量（禁停/禁删/禁清空权限/禁克隆）、禁用态写保护、先停用再删除三道防线、赋权去重/存在性/隐藏菜单/200 上限校验与 CQRS 分页护栏；
+  - 完成后执行 `git diff practice-lab..origin-solution`，对比自己实现的生产级方案与原作者实现的差异。
+- **重点体验分层与子包**：`client/role(api, dto, constant/RoleErrorCode)`、`domain/role(entity, valueobject, gateway)`、`infrastructure/role(convertor, gateway)`、`app/role(service, assembler, executor/command, executor/query)`、`adapter/role/web`
 
-#### 需求 `E2`（存量链路加新分支 · 专克薄弱点 `#10`）：在下单算价链路上接入“叠加优惠规则链”
-- **需求模式**：**存量链路加分支**（不重写下单主流程，只在下单算价节点优雅插入可插拔的促销规则引擎）
+#### 需求 `E2`（存量链路加新分支 · 专克薄弱点 `#10`）：在 `User` 注册/安全准入链路上接入“可插拔规则链”
+- **需求模式**：**存量链路加分支**（在现有用户注册/权限准入节点优雅插入可插拔规则链，替代硬编码校验）
 - **核心需求与业务规则**：
-  - 支持商品原价依次经过多条可配置促销规则：**满 300 减 50（优先级 10）→ VIP 95 折（优先级 20）→ 无门槛 20 元红包（优先级 30，最终实付兜底 0 元，严禁出现负数）**；
-  - 要求未来新增第 4 种促销（如“品类直降”或“夜间半价”）时，只需新增 1 个规则小类，**零修改已有规则类与 `CmdExe` 编排代码（开闭原则）**；
-  - 托盘 `PricingContext` 记录每条规则的优惠明细日志，随下单结果返回或入库。
-- **重点体验分层与子包**：`domain/rule/`（`PricingContext`、`PricingRule`、3 个具体规则类、`CompositePricingRule`）、`domain/factory/`（`PricingRuleFactory`）、纯内存 0.01 秒组合边界单元测试。
-- **攻克薄弱点**：彻底攻克 `#02`（`Money` 防精度与负数兜底）、`#09`（易变复杂规则归 `domain`）、`#10`（规则链 4 件套独立闭眼手写）。
+  - 支持请求上下文依次穿过按优先级排序的多条可配置业务规则（如密码复杂度/弱口令黑名单/邮箱域白名单/风控限额等），并记录每条规则的评估明细日志；
+  - 要求未来新增第 4 条规则时只需新增 1 个规则小类，**零修改已有规则类与 `CmdExe` 编排代码（开闭原则）**；
+- **重点体验分层与子包**：`domain/.../rule/`（`Context`、`Rule`、多个具体规则类、`CompositeRule`）、`domain/.../factory/`（`RuleFactory`）、纯内存 0.01 秒组合边界单元测试。
+- **攻克薄弱点**：彻底攻克 `#02`（值对象边界）、`#09`（易变复杂规则归 `domain`）、`#10`（规则链 4 件套独立闭眼手写）。
 
-#### 需求 `E3`（多渠道入口与跨服务契约 · 专克 `#08 / #13~#15`）：补齐“RPC 暴露 + 支付 MQ 消费 + 定时关单 + 事务后发积分”
-- **需求模式**：**挖空补全 / 补齐多协议入口**（围绕同一个 `Order` 状态机挂载 4 条不同入口，验证内核 100% 复用）
+#### 需求 `E3`（多渠道入口与跨服务契约 · 专克 `#08 / #13~#15`）：围绕 `User` 状态机补齐“RPC 暴露 + MQ 状态流转 + 定时批处理 + 事务后异步同步”
+- **需求模式**：**存量空壳补全 + 分层重构**（本仓已具备 `UserProvider` / `UserConsumer` / `UserJobHandler` / `UserStateMachineImpl` / `UserCreatedEventHandler` / `InternalUserRpcClient` 骨架，围绕同一个 `User` 状态机打通 4 条入口与事务后异步防腐出口）
 - **核心需求与业务规则**：
-  1. **对外 RPC 暴露 + 纯净 `client.jar` 校验**：在 `adapter/rpc` 暴露 RPC Provider 转发给 `OrderServiceI`，并用 `mvn dependency:tree` 实测 `xxx-client` 不泄漏 Spring/MyBatis/domain/infra 任何依赖；
-  2. **外部支付 MQ 消费**：在 `adapter/mq` 编写消费者接收支付成功通知并转调 `OrderServiceI.markPaid(cmd)`（严禁在 Consumer 里直接注入 `OrderMapper`），`Order.markPaid()` 保证重复消息幂等、拦截“已取消订单收到支付通知”的资损分支；
-  3. **事务后异步发积分**：订单支付落库后发布 `OrderPaidEvent`，在 `app/event/handler` 使用 `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` 异步调用外部积分 `PointGateway`（`infrastructure/gatewayimpl/rpc` 防腐层，超时抛 `SysException`），防止主事务回滚却误发积分；
-  4. **超时关单定时任务**：在 `adapter/job` 接入定时关单入口，在 `app` 层使用 `TransactionTemplate` 实现**单笔事务隔离**，单笔并发冲突捕获 `BizException` 安全跳过、不影响同批次其余订单。
-- **重点体验分层与子包**：`adapter/rpc`、`adapter/mq`、`adapter/job`、`client` 独立打包校验、`app/command(TransactionTemplate)`、`app/event/handler(AFTER_COMMIT)`、`infrastructure/gatewayimpl/rpc`
+  1. **对外 RPC 暴露 + 纯净 `client.jar` 校验**：规范化 `adapter/user/rpc/UserProvider` 并用 `mvn dependency:tree` 实测 `eden-demo-cola-client` 不泄漏 Spring/MyBatis/domain/infra 任何依赖；
+  2. **外部 MQ 消费与状态机幂等**：补全 `adapter/user/mq/UserConsumer` 接收外部状态事件并转发 `UserService`，由 `User` 聚合根 + `UserStateMachine` 保证重复消息幂等与非法状态流转拦截；
+  3. **事务后异步同步与外部 RPC 防腐**：重构当前错放在 `infrastructure` 的事件处理器，采用 `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` 触发外部 RPC/REST 同步防腐，外部故障统一包装为 `ServerException` / `ThirdServiceException` 告警；
+  4. **定时任务批量隔离**：补全 `adapter/user/job/UserJobHandler`，在 `app` 层采用游标分批 + `TransactionTemplate` 实现单笔事务隔离与批处理统计观测。
+- **重点体验分层与子包**：`adapter/user/(rpc, mq, job)`、`client` 独立打包校验、`app/(command, event/handler)`、`infrastructure/user/(rpc, rest, statemachine)`
 - **攻克薄弱点**：`#04`, `#05`, `#08`, `#13`, `#14`, `#15`
 
 ---
@@ -281,8 +280,8 @@ docs/
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `C1` | `craftsman` | 开源项目贡献指标（OpenSourceMetric）读写闭环 | 存量新增垂直切片 | ✅ 已完成（5 模块编译通过，17 单测全绿，已合入 `master`） | [01-PRD](./requirements/C1-开源项目贡献指标/01-PRD需求说明书.md) / [02-RFC](./requirements/C1-开源项目贡献指标/02-RFC技术方案.md) |
 | `C2` | `craftsman` | 指标安全删除联动重算 + 定时全员刷分与 RPC 防腐 | 修补存量真 Bug + 多入口 | ✅ 已完成（6 模块全编过，C2 新增 40 单测、累计 57/57 全绿，已合入 `master`） | [01-PRD](./requirements/C2-指标安全删除与定时刷分/01-PRD需求说明书.md) / [02-RFC](./requirements/C2-指标安全删除与定时刷分/02-RFC技术方案.md) |
-| `E1` | `eden-demo-cola`（方案一） | 复原“订单创建 / 取消订单”核心主链路 | Git 双分支挖空补全 | ⬜ 待拉取仓库 | 待拉取验真后锁定精确锚点 |
-| `E2` | `eden-demo-cola`（方案一） | 下单算价接入“叠加优惠规则链（满减+VIP+红包）” | 存量链路加新分支 | ⬜ 待启动 | 待创建 |
-| `E3` | `eden-demo-cola`（方案一） | 补齐 RPC 暴露 + 支付 MQ + 定时关单 + 事务后发积分 | 补齐多入口与跨服务契约 | ⬜ 待启动 | 待创建 |
+| `E1` | `eden-demo-cola`（方案一） | 复原并加固 `Role`（角色聚合）跨 5 层主链路（含内置保护/状态守卫/角色克隆） | Git 双分支挖空补全 + 业务加固 | 🟡 已挖空并下发 PRD（待写 RFC） | [01-PRD](./requirements/E1-角色聚合主链路挖空补全/01-PRD需求说明书.md) |
+| `E2` | `eden-demo-cola`（方案一） | 在 `User` 注册/安全准入链路接入可插拔规则链 | 存量链路加新分支 | ⬜ 待启动 | 待创建 |
+| `E3` | `eden-demo-cola`（方案一） | 围绕 `User` 状态机打通 RPC + MQ + 定时批处理 + 事务后异步同步 | 存量空壳补全与重构 | ⬜ 待启动 | 待创建 |
 | `M1` | `congomall`（方案三） | 复原 `congomall-order` 高并发下单（防重+预扣库存+延迟消息） | Git 双分支挖空补全 | ⬜ 待拉取仓库 | 待拉取验真后锁定精确锚点 |
 | `M2` | `congomall`（方案三） | 复原 `congomall-order` RocketMQ 延迟关单 + 分布式锁 + 状态机幂等 | Git 双分支挖空补全 | ⬜ 待启动 | 待拉取验真后锁定精确锚点 |

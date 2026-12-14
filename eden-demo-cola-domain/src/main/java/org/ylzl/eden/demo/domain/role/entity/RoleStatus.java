@@ -55,17 +55,12 @@ public enum RoleStatus {
 	}
 
 	/**
-	 * 根据编码获取枚举
+	 * 根据编码获取枚举（E1 实战挖空：注意 Fail-Fast 防静默降级）
 	 *
 	 * @param code 编码
 	 * @return 枚举值
 	 */
-	public static RoleStatus of(int code) {
-		for (RoleStatus status : values()) {
-			if (status.code == code) {
-				return status;
-			}
-		}
-		return DISABLED;
+	public static RoleStatus of(Integer code) {
+		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleStatus Fail-Fast 解析");
 	}
 }
