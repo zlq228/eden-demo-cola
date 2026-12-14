@@ -77,6 +77,21 @@ public class Role {
 	private LocalDateTime updatedAt;
 
 	/**
+	 * 创建角色
+	 */
+	public static Role create(RoleCode code, RoleName name, String description, int sort) {
+		Role role = new Role();
+		role.code = code;
+		role.name = name;
+		role.description = description;
+		role.status = RoleStatus.ENABLED;
+		role.sort = sort;
+		role.createdAt = LocalDateTime.now();
+		role.updatedAt = role.createdAt;
+		return role;
+	}
+
+	/**
 	 * 从持久化数据重建角色（跨聚合单测依赖签名）
 	 */
 	public static Role reconstitute(Long id, RoleCode code, RoleName name,

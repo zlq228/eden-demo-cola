@@ -42,4 +42,11 @@ public interface RoleConvertor {
 	default Role toEntity(RoleDO roleDO) {
 		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleDO <-> Role 双向转换");
 	}
+
+	/**
+	 * 领域实体转数据对象
+	 * @param role
+	 * @return
+	 */
+	RoleDO toDataObject(Role role);
 }

@@ -60,5 +60,11 @@ public interface RoleGateway {
 	 */
 	List<Long> findMenuIdsByRoleId(Long roleId);
 
+	/**
+	 * 保存角色
+	 * @param role
+	 */
+	void save(Role role);
+
 	// TODO(E1): 请在 RFC 中自行抽象角色保存（注意新增回填ID/克隆需要）、单条查询、编码判重、删除及权限/菜单关联写入等仓储方法
 }
