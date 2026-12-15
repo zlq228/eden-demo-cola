@@ -18,6 +18,9 @@ package org.ylzl.eden.demo.domain.role.valueobject;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import org.ylzl.eden.spring.framework.error.ClientAssert;
+
+import java.util.regex.Pattern;
 
 /**
  * 角色编码值对象（E1 实战挖空骨架）
@@ -28,6 +31,10 @@ import lombok.Getter;
 @Getter
 @EqualsAndHashCode
 public class RoleCode {
+
+	private static final Pattern CODE_PATTERN = Pattern.compile("^[A-Z][A-Z0-9_]{1,29}$");
+	private static final String SUPER_ADMIN_CODE = "SUPER_ADMIN";
+	private static final String SYSTEM_PREFIX = "SYS_";
 
 	/**
 	 * 角色编码
@@ -45,11 +52,23 @@ public class RoleCode {
 	 * @return 角色编码值对象
 	 */
 	public static RoleCode of(String value) {
-		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleCode 校验、标准化与保留前缀判定");
+		ClientAssert.hasText(value, "ROLE-001", "角色编码不能为空");
+		String normalized = value.trim().toUpperCase();
+		ClientAssert.isTrue(CODE_PATTERN.matcher(normalized).matches(),
+			"ROLE-002", "角色编码格式不正确，须以字母开头，仅含字母/数字/下划线，长度2-30位");
+		return new RoleCode(normalized);
 	}
 
 	@Override
 	public String toString() {
 		return value;
+	}
+
+	/**
+	 * 判断是否是系统内置保留编码
+	 * @return
+	 */
+	public boolean isSystemReserved() {
+		return SUPER_ADMIN_CODE.equals(value) || value.startsWith(SYSTEM_PREFIX);
 	}
 }

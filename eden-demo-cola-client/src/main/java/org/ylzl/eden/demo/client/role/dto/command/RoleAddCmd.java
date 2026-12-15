@@ -36,6 +36,6 @@ public class RoleAddCmd {
 	/**
 	 * 排序
 	 */
-	private int sort;
+	private Integer sort;
 
 }

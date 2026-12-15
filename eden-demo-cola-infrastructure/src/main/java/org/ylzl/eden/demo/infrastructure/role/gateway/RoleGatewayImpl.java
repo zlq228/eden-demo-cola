@@ -4,11 +4,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.ylzl.eden.demo.domain.role.entity.Role;
 import org.ylzl.eden.demo.domain.role.gateway.RoleGateway;
+import org.ylzl.eden.demo.domain.role.valueobject.RoleCode;
 import org.ylzl.eden.demo.infrastructure.role.database.RoleMapper;
+import org.ylzl.eden.demo.infrastructure.role.database.RoleMenuMapper;
+import org.ylzl.eden.demo.infrastructure.role.database.RolePermissionMapper;
 import org.ylzl.eden.demo.infrastructure.role.database.convertor.RoleConvertor;
 import org.ylzl.eden.demo.infrastructure.role.database.dataobject.RoleDO;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Repository
 public class RoleGatewayImpl implements RoleGateway {
@@ -17,6 +22,10 @@ public class RoleGatewayImpl implements RoleGateway {
 	private RoleConvertor roleConvertor;
 	@Autowired
 	private RoleMapper roleMapper;
+	@Autowired
+	private RolePermissionMapper rolePermissionMapper;
+	@Autowired
+	private RoleMenuMapper roleMenuMapper;
 
 	@Override
 	public void save(Role role) {
@@ -29,24 +38,32 @@ public class RoleGatewayImpl implements RoleGateway {
 	}
 
 	@Override
+	public boolean existsByCode(RoleCode code) {
+		return roleMapper.countByCode(code.getValue()) > 0;
+	}
+
+	@Override
 	public List<Role> findByIds(List<Long> ids) {
-		return List.of();
+		if (ids == null || ids.isEmpty()) {
+			return Collections.emptyList();
+		}
+		return roleMapper.selectByIds(ids).stream()
+			.map(roleConvertor::toEntity)
+			.collect(Collectors.toList());
 	}
 
 	@Override
 	public boolean isUsedByUser(Long roleId) {
-		return false;
+		return roleMapper.countUserByRoleId(roleId) > 0;
 	}
 
 	@Override
 	public List<Long> findPermissionIdsByRoleId(Long roleId) {
-		return List.of();
+		return rolePermissionMapper.selectPermissionIdsByRoleId(roleId);
 	}
 
 	@Override
 	public List<Long> findMenuIdsByRoleId(Long roleId) {
-		return List.of();
+		return roleMenuMapper.selectMenuIdsByRoleId(roleId);
 	}
-
-
 }

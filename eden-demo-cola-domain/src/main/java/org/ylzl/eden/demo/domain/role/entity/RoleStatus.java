@@ -17,6 +17,8 @@
 package org.ylzl.eden.demo.domain.role.entity;
 
 import lombok.Getter;
+import org.ylzl.eden.spring.framework.error.ServerAssert;
+import org.ylzl.eden.spring.framework.error.ServerException;
 
 /**
  * 角色状态枚举
@@ -61,6 +63,12 @@ public enum RoleStatus {
 	 * @return 枚举值
 	 */
 	public static RoleStatus of(Integer code) {
-		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleStatus Fail-Fast 解析");
+		ServerAssert.notNull(code, "ROLE-009", "角色状态码不能为空");
+		for (RoleStatus status : values()) {
+			if (status.code == code) {
+				return status;
+			}
+		}
+		throw new ServerException("ROLE-010", "角色状态码不存在:" + code);
 	}
 }

@@ -17,11 +17,12 @@
 package org.ylzl.eden.demo.domain.role.gateway;
 
 import org.ylzl.eden.demo.domain.role.entity.Role;
+import org.ylzl.eden.demo.domain.role.valueobject.RoleCode;
 
 import java.util.List;
 
 /**
- * 角色领域防腐层（E1 实战挖空骨架：仅保留跨聚合 RbacDomainService 依赖的 4 个方法签名）
+ * 角色领域防腐层
  *
  * @author <a href="mailto:shiyindaxiaojie@gmail.com">gyl</a>
  * @since 2.4.x
@@ -62,9 +63,16 @@ public interface RoleGateway {
 
 	/**
 	 * 保存角色
-	 * @param role
+	 *
+	 * @param role 角色实体
 	 */
 	void save(Role role);
 
-	// TODO(E1): 请在 RFC 中自行抽象角色保存（注意新增回填ID/克隆需要）、单条查询、编码判重、删除及权限/菜单关联写入等仓储方法
+	/**
+	 * 检查角色编码是否存在
+	 *
+	 * @param code 角色编码
+	 * @return 是否存在
+	 */
+	boolean existsByCode(RoleCode code);
 }

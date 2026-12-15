@@ -34,6 +34,11 @@
 | `#13` | 领域事件深挖 | 领域事件本质 vs MQ 载体（进程内解耦 vs 跨服务广播）及为何放 `client` | 已厘清（**待更新 HTML**） | 载体与归层场景辨析题 |
 | `#14` | Spring 内存事件 | `ApplicationEventPublisher` + `@EventListener` 机制、防串台与事务边界 | 已厘清（**待更新 HTML**） | 串台排雷 + 事务时机选择题 |
 | `#15` | 跨服务 RPC 归层 | 微服务双向引包、`client` 契约边界，以及 `@DubboService`/`@DubboReference` 归层 | 已厘清（**待更新 HTML**） | 进出流量与注解归位矩阵题 |
+| `#16` | Spring Bean 与接口边界 | `@Component`/`@Repository` 错加在接口上导致 `@Autowired` 爆红与污染 `domain` | E1-1 实操暴露（**待更新 HTML**） | 注解归位排雷题 |
+| `#17` | 持久层与 MyBatis-Plus | `Mapper` 误引 `domain` 实体、手写重名 `insert/updateById` 覆盖 `BaseMapper` 空 XML 炸裂 | E1-1 实操暴露（**待更新 HTML**） | 持久层依赖方向与排雷题 |
+| `#18` | 值对象映射与包装类型 | MapStruct 未配 `@Mapping` 展开值对象致编译失败；`Cmd` 选填字段误用 `int` 无法区分未传 | E1-1 实操暴露（**待更新 HTML**） | 转换器映射与类型边界题 |
+| `#19` | 充血内聚 vs 过度扩层 | 误将聚合根通用不变量（`desc`/`sort`）拆进 COLA `Ability` 扩展点与冗余 `DomainService` | E1-1 实操暴露（**待更新 HTML**） | 充血内聚 vs 扩展点甄别题 |
+| `#20` | 异常分级与实战编码细节 | `ClientAssert` vs `ServerAssert` 脏数据边界、缺全库判重/保留编码拦截、缺 `@PostMapping` 与错误码重号 | E1-1 实操暴露（**待更新 HTML**） | 异常分级与 CR 找茬题 |
 
 ---
 
@@ -237,3 +242,61 @@
      - **`@DubboReference` 或 `@FeignClient` 统一收口在 `infrastructure` 层**（由 `XxxGatewayImpl` 实现 `domain/gateway/XxxGateway` 完成依赖倒置、超时降级与防腐转换），严禁直接散落到 `domain`。
   4. **双向流向万能口诀**：所有从外部**进来**的入口（HTTP / `@DubboService` / `@RocketMQMessageListener` / `@XxlJob`）在 **`adapter`**；所有向外部**出去**的调用（DB / Redis / `@DubboReference` / `@FeignClient` / MQ Producer）在 **`infrastructure`**；对外共享契约打包在 **`client`**。
 - **后续 HTML 补题建议**：出 1 道“微服务双向进出流量与注解归位矩阵题”，把 `@DubboService`、`@DubboReference`、`@FeignClient`、`@RocketMQMessageListener`、`@EventListener` 分别归层，并加 1 道干扰项考“`order-client` 里能不能直接放 `domain` 的 `Order` 实体”。
+
+---
+
+### `#16` Spring Bean 注解错位：接口不可贴 `@Component`，实现类漏贴导致 `@Autowired` 爆红（E1-1 实战卡点）
+- **实操踩坑现场**：
+  1. 在 `domain` 层接口 `RoleGateway`、`RoleAbility` 上贴了 `@Component`；
+  2. 而在真正需要注册进 Spring 容器的实现类 `RoleGatewayImpl`、`DefaultRoleAbility` 上忘了贴 `@Repository` / `@Component`，导致 `RoleGatewayImpl` 里 `@Autowired` 全部爆红，运行时也会报 `NoSuchBeanDefinitionException`。
+- **核心纠偏与铁律**：
+  1. **Spring 只能实例化具体实现类，给接口贴 `@Component` 完全无效**，而且会让 `domain` 纯净端口接口沾染 Spring 框架注解；
+  2. **注解归位铁律**：`domain` 里的 `XxxGateway` 接口零框架注解 → `infrastructure` 的 `XxxGatewayImpl` 贴 `@Repository`；`app` 的 `XxxCmdExe` / `QryExe` 贴 `@Component`，门面 `XxxServiceImpl` 贴 `@Service`。
+- **后续 HTML 补题建议**：出 1 道“Spring 注解归位排雷题”，判断 `@Component` 贴在 `RoleGateway` 接口上为什么既报错又破坏 DDD 纯净度。
+
+---
+
+### `#17` MyBatis-Plus `BaseMapper<DO>` 复用与 `Mapper` 严禁触碰 `domain` 实体（E1-1 实战卡点）
+- **实操踩坑现场**：
+  1. `RoleMapper` 已经继承了 `BaseMapper<RoleDO>`，却误以为需要手动写 `insert` / `updateById` 的接口方法和 XML；
+  2. 在 `RoleMapper` 中手加了 `RoleDO insert(@Param("role") Role role)` 和 `RoleDO updateById(@Param("role") Role role)`，且在 `RoleMapper.xml` 里留了两个空标签 `<insert id="insert">` / `<update id="updateById">`。
+- **核心纠偏与铁律**：
+  1. **分层红线**：`Mapper` 只服务于数据库表，入参和出参**只能是 `DO` 或基础类型，严禁 `import domain` 里的 `Entity`（`Role`）**；`Entity ↔ DO` 的翻译由 `RoleConvertor` 在 `RoleGatewayImpl` 中完成；
+  2. **MyBatis-Plus 机制**：继承 `BaseMapper<RoleDO>` 后，单表 `insert(RoleDO)`、`updateById(RoleDO)`、`selectById(id)`、`deleteById(id)`、`selectPage(...)` 全部自动生成，**不要在 Mapper 接口重复声明同名方法，更不要在 XML 里写同名空标签**（XML 同名标签会覆盖父类自动生成的 SQL，导致运行时空 SQL 报错）；
+  3. **DML 返回值常识**：MyBatis 的 `insert` / `update` / `delete` 返回的是受影响行数 `int`，不能写 `RoleDO`。
+- **后续 HTML 补题建议**：出 1 道“Mapper 3 连坑排雷题”（入参传 `Entity`、返回值写 `DO`、XML 空标签覆盖 `BaseMapper`）。
+
+---
+
+### `#18` MapStruct 值对象展开映射 & `Cmd` 选填字段必须用包装类型 `Integer`（E1-1 实战卡点）
+- **实操踩坑现场**：
+  1. `RoleConvertor` 直接写 `RoleDO toDataObject(Role role);`，没有用 `@Mapping(expression = ...)` 将 `RoleCode` / `RoleName` / `RoleStatus` 展开为 `String` / `Integer`，MapStruct 编译直接报错；
+  2. `RoleAddCmd` 和 `Role.create(...)` 的 `sort` 字段用了基本类型 `int`，无法区分“调用方未传（需由领域层默认置 `0`）”和“调用方显式传了 `0`”（后续修改接口 `modifyRole` 更会导致不传 `sort` 时把原排序覆写成 `0`！）。
+- **核心纠偏与铁律**：
+  1. **值对象拍平映射**：聚合根内字段是值对象（`RoleCode`/`RoleName`）或枚举（`RoleStatus`），`DO` 内字段是 `String`/`Integer` 时，MapStruct 的 `toDataObject` 必须显式配置 `@Mapping(target = "...", expression = "java(...)")`，`toEntity` 用 `default` 方法调聚合根 `reconstitute(...)` 重建；
+  2. **DTO / Cmd / Entity 字段类型铁律**：所有外部入参（`Cmd`/`Qry`）、持久化对象（`DO`）以及聚合根的可选属性，**一律使用包装类型（`Integer` / `Long` / `Boolean`）而非基本类型（`int` / `long` / `boolean`）**，用 `null` 明确表达“未传入/不更新”。
+- **后续 HTML 补题建议**：出 1 道“为什么 `ModifyCmd` 的 `sort` 不能用 `int`”的场景排查题（重点考未传字段意外覆盖数据库旧值）。
+
+---
+
+### `#19` 聚合根通用不变量必须内聚进 `Entity`，切忌机械照搬 `Ability` / `DomainService`（E1-1 实战卡点）
+- **实操踩坑现场**：
+  - 参照 `user` 域写法，为 `Role` 拆出了 `RoleAbility` + `DefaultRoleAbility` + `RoleDomainService`，只为了校验 `description.length() <= 200` 和 `sort >= 0`，导致 `Role.create(...)` 本身不校验不变量，外部若直接调 `Role.create` 就能造出非法实体。
+- **核心纠偏与铁律**：
+  1. **什么时候用 `Entity` 自身校验（90% 场景）**：凡是只依赖当前聚合自身字段、对所有业务线普遍成立的**核心不变量**（如 `description ≤ 200`、`sort ≥ 0`、`!code.isSystemReserved()`），必须直接内聚在 `Role` 聚合根的方法内部（`create` / `updateInfo`），保证对象诞生和变更的每一刻都合法；
+  2. **什么时候才用 COLA `Ability`（扩展点）**：仅当同一业务动作在不同租户/不同业务线存在**差异化可热插拔策略**（如 A 租户要求弱密码、B 租户要求强密码）时才抽象 `Ability`；
+  3. **什么时候才用 `DomainService`**：仅当规则**跨越多个聚合**（如 `RbacDomainService` 同时协调 `Role + Permission + Menu`）或依赖外部端口做复杂纯领域计算时才建；单聚合常规创建直接在 `CmdExe` 里编排（`值对象 → Gateway 判重 → Entity.create → Gateway.save`）最清爽。
+- **后续 HTML 补题建议**：出 1 道“下面 4 条校验分别该放 `Entity`、`DomainService` 还是 `Ability`”的分类题。
+
+---
+
+### `#20` 异常分级细化（`ClientAssert` vs `ServerAssert`）与实战 CR 高频细节清单（E1-1 实战卡点）
+- **实操踩坑现场**：
+  1. `RoleStatus.of(Integer code)` 里对 `code == null` 用了 `ClientAssert.notNull`（业务异常），对未知码用了 `throw new ServerException`（系统异常），同一方法里同类数据库脏数据异常分级不统一；
+  2. `RoleAddCmdExe` 漏了 `existsByCode` 前置判重，导致重名直接撞库抛 SQL 异常；`RoleGatewayImpl` 4 个跨聚合读方法返回了 `List.of()` / `false` 假默认值；
+  3. 编码细节：`RoleController.createRole` 漏了 `@PostMapping`；不同校验复制粘贴导致错误码重号且文案串台（两处都写 `"ROLE-REG-003"`）；IDEA 自动补全敲快了误导入无关包（`liquibase.pro.packaged.R`、`org.checkerframework.checker.units.qual.C`）；类名漏字母（`RoleAddmd`）。
+- **核心纠偏与自检口诀（每次提测前 30 秒必查）**：
+  1. **异常看归因**：前端/调用方传错参数或触犯业务规则 → `ClientAssert` / `ClientException`（不告警）；数据库查出的脏状态码、主键未回填等服务端故障 → `ServerAssert` / `ServerException`（必须 Fail-Fast 并告警）；
+  2. **`domain` 不反引 `client`**：`client` 的 `RoleErrorCode` 给外部与 `app` 层用，`domain` 不依赖 `client`（编码号规划保持全局唯一不重号）；
+  3. **提交前 5 查**：① 查顶部 `import` 有无无关包；② 查 Controller 方法有无 `@GetMapping/@PostMapping/@PutMapping/@DeleteMapping`；③ 查错误码有无复制粘贴重号；④ 查唯一键写库前是否已做 `existsByXxx` 判重；⑤ 查所有接口实现方法有无残留 `List.of()`/`false`/`null` 假占位返回。
+- **后续 HTML 补题建议**：出 1 道“E1-1 综合 CR 找茬题”，给出一段混入 `ClientAssert` 判 DB 脏数据、漏 `@PostMapping`、重号错误码与漏判重的代码片段逐条排雷。

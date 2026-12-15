@@ -18,6 +18,7 @@ package org.ylzl.eden.demo.domain.role.valueobject;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import org.ylzl.eden.spring.framework.error.ClientAssert;
 
 /**
  * 角色名称值对象（E1 实战挖空骨架）
@@ -28,6 +29,9 @@ import lombok.Getter;
 @Getter
 @EqualsAndHashCode
 public class RoleName {
+
+	private static final int MIN_VALUE = 2;
+	private static final int MAX_VALUE = 50;
 
 	/**
 	 * 角色名称
@@ -45,7 +49,11 @@ public class RoleName {
 	 * @return 角色名称值对象
 	 */
 	public static RoleName of(String value) {
-		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现 RoleName 不可变自校验");
+		ClientAssert.hasText(value, "ROLE-003", "角色名称不能为空");
+		String trimmed = value.trim();
+		ClientAssert.isTrue(trimmed.length() >= MIN_VALUE && trimmed.length() <= MAX_VALUE,
+			"ROLE-004", "角色名称长度必须在2-50个字符之间");
+		return new RoleName(trimmed);
 	}
 
 	@Override

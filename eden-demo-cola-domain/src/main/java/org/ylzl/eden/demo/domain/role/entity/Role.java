@@ -22,11 +22,12 @@ import lombok.NoArgsConstructor;
 import org.ylzl.eden.cola.domain.Entity;
 import org.ylzl.eden.demo.domain.role.valueobject.RoleCode;
 import org.ylzl.eden.demo.domain.role.valueobject.RoleName;
+import org.ylzl.eden.spring.framework.error.ClientAssert;
 
 import java.time.LocalDateTime;
 
 /**
- * 角色聚合根（E1 实战挖空骨架：仅保留跨聚合编译依赖的最小字段与方法签名）
+ * 角色聚合根
  *
  * @author <a href="mailto:shiyindaxiaojie@gmail.com">gyl</a>
  * @since 2.4.x
@@ -35,6 +36,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 public class Role {
+
+	private static final int MAX_DESC_LENGTH = 200;
 
 	/**
 	 * 角色ID
@@ -79,31 +82,58 @@ public class Role {
 	/**
 	 * 创建角色
 	 */
-	public static Role create(RoleCode code, RoleName name, String description, int sort) {
+	public static Role create(RoleCode code, RoleName name, String description, Integer sort) {
+		ClientAssert.notNull(code, "ROLE-001", "角色编码不能为空");
+		ClientAssert.notNull(name, "ROLE-003", "角色名称不能为空");
+		ClientAssert.isTrue(!code.isSystemReserved(), "ROLE-007", "不允许手动创建系统保留编码的角色");
+		validateDescription(description);
+		int finalSort = (sort == null) ? 0 : sort;
+		validateSort(finalSort);
+
 		Role role = new Role();
 		role.code = code;
 		role.name = name;
 		role.description = description;
 		role.status = RoleStatus.ENABLED;
-		role.sort = sort;
+		role.sort = finalSort;
 		role.createdAt = LocalDateTime.now();
 		role.updatedAt = role.createdAt;
 		return role;
 	}
 
 	/**
-	 * 从持久化数据重建角色（跨聚合单测依赖签名）
+	 * 从持久化数据重建角色
 	 */
 	public static Role reconstitute(Long id, RoleCode code, RoleName name,
 									String description, RoleStatus status, Integer sort,
 									LocalDateTime createdAt, LocalDateTime updatedAt) {
-		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现角色聚合根重建与领域行为");
+		Role role = new Role();
+		role.id = id;
+		role.code = code;
+		role.name = name;
+		role.description = description;
+		role.status = status;
+		role.sort = sort;
+		role.createdAt = createdAt;
+		role.updatedAt = updatedAt;
+		return role;
 	}
 
 	/**
-	 * 是否启用（跨聚合 RbacDomainService 依赖签名）
+	 * 是否启用
 	 */
 	public boolean isEnabled() {
-		throw new UnsupportedOperationException("TODO(E1): 请按 E1 PRD 实现角色启用状态判断");
+		return this.status == RoleStatus.ENABLED;
+	}
+
+	private static void validateDescription(String description) {
+		if (description != null) {
+			ClientAssert.isTrue(description.length() <= MAX_DESC_LENGTH,
+				"ROLE-005", "角色描述长度不能超过200个字符");
+		}
+	}
+
+	private static void validateSort(int sort) {
+		ClientAssert.isTrue(sort >= 0, "ROLE-006", "排序号不能为负数");
 	}
 }
