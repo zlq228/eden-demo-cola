@@ -120,6 +120,70 @@ public class Role {
 	}
 
 	/**
+	 * 更新角色展示信息（编码不可变更，系统内置角色允许更新展示信息）
+	 */
+	public void updateInfo(RoleName name, String description, Integer sort) {
+		if (name != null) {
+			this.name = name;
+		}
+		validateDescription(description);
+		this.description = description;
+		if (sort != null) {
+			validateSort(sort);
+			this.sort = sort;
+		}
+		this.updatedAt = LocalDateTime.now();
+	}
+
+	/**
+	 * 启用角色
+	 */
+	public void enable() {
+		ClientAssert.isTrue(this.status == RoleStatus.DISABLED, "ROLE-011", "角色已处于启用状态");
+		this.status = RoleStatus.ENABLED;
+		this.updatedAt = LocalDateTime.now();
+	}
+
+	/**
+	 * 禁用角色（系统内置保护角色禁止禁用）
+	 */
+	public void disable() {
+		ClientAssert.isTrue(!isSystemReserved(), "ROLE-013", "系统内置角色禁止禁用");
+		ClientAssert.isTrue(this.status == RoleStatus.ENABLED, "ROLE-012", "角色已处于禁用状态");
+		this.status = RoleStatus.DISABLED;
+		this.updatedAt = LocalDateTime.now();
+	}
+
+	/**
+	 * 校验角色是否可被安全删除（非系统内置 + 必须已禁用）
+	 */
+	public void assertDeletable() {
+		ClientAssert.isTrue(!isSystemReserved(), "ROLE-014", "系统内置角色禁止删除");
+		ClientAssert.isTrue(this.status == RoleStatus.DISABLED, "ROLE-015", "启用状态的角色必须先禁用后才允许删除");
+	}
+
+	/**
+	 * 校验角色是否处于可授权状态（仅启用态允许分配权限/菜单）
+	 */
+	public void assertAssignable() {
+		ClientAssert.isTrue(this.status == RoleStatus.ENABLED, "ROLE-017", "禁用状态的角色禁止分配权限或菜单");
+	}
+
+	/**
+	 * 校验是否允许清空全部权限（系统内置角色禁止清空）
+	 */
+	public void assertCanClearPermissions() {
+		ClientAssert.isTrue(!isSystemReserved(), "ROLE-018", "系统内置角色禁止清空全部权限");
+	}
+
+	/**
+	 * 是否为系统内置保护角色
+	 */
+	public boolean isSystemReserved() {
+		return this.code != null && this.code.isSystemReserved();
+	}
+
+	/**
 	 * 是否启用
 	 */
 	public boolean isEnabled() {

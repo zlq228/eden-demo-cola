@@ -13,6 +13,7 @@ import org.ylzl.eden.demo.infrastructure.role.database.dataobject.RoleDO;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
@@ -38,8 +39,37 @@ public class RoleGatewayImpl implements RoleGateway {
 	}
 
 	@Override
+	public Optional<Role> findById(Long id) {
+		RoleDO roleDO = roleMapper.selectById(id);
+		return Optional.ofNullable(roleConvertor.toEntity(roleDO));
+	}
+
+	@Override
 	public boolean existsByCode(RoleCode code) {
 		return roleMapper.countByCode(code.getValue()) > 0;
+	}
+
+	@Override
+	public void deleteById(Long id) {
+		rolePermissionMapper.deleteByRoleId(id);
+		roleMenuMapper.deleteByRoleId(id);
+		roleMapper.deleteById(id);
+	}
+
+	@Override
+	public void saveRolePermissions(Long roleId, List<Long> permissionIds) {
+		rolePermissionMapper.deleteByRoleId(roleId);
+		if (permissionIds != null && !permissionIds.isEmpty()) {
+			rolePermissionMapper.batchInsert(roleId, permissionIds);
+		}
+	}
+
+	@Override
+	public void saveRoleMenus(Long roleId, List<Long> menuIds) {
+		roleMenuMapper.deleteByRoleId(roleId);
+		if (menuIds != null && !menuIds.isEmpty()) {
+			roleMenuMapper.batchInsert(roleId, menuIds);
+		}
 	}
 
 	@Override

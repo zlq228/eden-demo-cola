@@ -20,6 +20,7 @@ import org.ylzl.eden.demo.domain.role.entity.Role;
 import org.ylzl.eden.demo.domain.role.valueobject.RoleCode;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 角色领域防腐层
@@ -62,11 +63,19 @@ public interface RoleGateway {
 	List<Long> findMenuIdsByRoleId(Long roleId);
 
 	/**
-	 * 保存角色
+	 * 保存角色（注：cloneRole 阶段可结合需要扩展为返回持久化后的主键/实体）
 	 *
 	 * @param role 角色实体
 	 */
 	void save(Role role);
+
+	/**
+	 * 根据ID查询角色
+	 *
+	 * @param id 角色ID
+	 * @return 角色实体
+	 */
+	Optional<Role> findById(Long id);
 
 	/**
 	 * 检查角色编码是否存在
@@ -75,4 +84,27 @@ public interface RoleGateway {
 	 * @return 是否存在
 	 */
 	boolean existsByCode(RoleCode code);
+
+	/**
+	 * 删除角色及其关联权限/菜单
+	 *
+	 * @param id 角色ID
+	 */
+	void deleteById(Long id);
+
+	/**
+	 * 覆盖保存角色权限关联
+	 *
+	 * @param roleId        角色ID
+	 * @param permissionIds 去重后的权限ID列表
+	 */
+	void saveRolePermissions(Long roleId, List<Long> permissionIds);
+
+	/**
+	 * 覆盖保存角色菜单关联
+	 *
+	 * @param roleId  角色ID
+	 * @param menuIds 去重后的菜单ID列表
+	 */
+	void saveRoleMenus(Long roleId, List<Long> menuIds);
 }
